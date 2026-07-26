@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuencas Hidrográficas de El Salvador - Mapa Interactivo</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Plataforma interactiva para la visualización, análisis morfométrico y generación de reportes técnicos de cuencas hidrográficas y redes hídricas.">
+    <meta name="author" content="Especialista en Cuencas y Programación R">
+    
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    
+    <!-- Archivo CSS Personalizado -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- SIDEBAR DE CONTROLES Y ESTADÍSTICAS -->
+        <aside class="sidebar" id="sidebar" role="complementary">
+            
+            <!-- Cabecera -->
+            <div class="sidebar-header">
+                <div class="brand-wrapper">
+                    <div class="brand">
+                        <i class="fa-solid fa-water-ladder brand-icon"></i>
+                        <h1>Cuencas Hidrográficas de El Salvador</h1>
+                    </div>
+                    <button class="theme-toggle-btn" id="theme-toggle" aria-label="Cambiar tema visual" title="Alternar Modo Oscuro/Claro">
+                        <i class="fa-solid fa-sun icon-sun hidden"></i>
+                        <i class="fa-solid fa-moon icon-moon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sección 1: Selección de Capas -->
+            <section class="sidebar-section" aria-labelledby="sec-capas">
+                <h2 id="sec-capas"><i class="fa-solid fa-layer-group"></i> Capas Hidrográficas</h2>
+                <div class="layer-controls">
+                    
+                    <label class="layer-checkbox-wrapper" for="chk-regiones">
+                        <div class="layer-info">
+                            <span class="layer-indicator indicator-regiones"></span>
+                            <span>Regiones Hidrográficas</span>
+                        </div>
+                        <span class="switch">
+                            <input type="checkbox" id="chk-regiones">
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+
+                    <label class="layer-checkbox-wrapper" for="chk-departamentos">
+                        <div class="layer-info">
+                            <span class="layer-indicator indicator-departamentos"></span>
+                            <span>Límite Departamental</span>
+                        </div>
+                        <span class="switch">
+                            <input type="checkbox" id="chk-departamentos">
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+
+                    <label class="layer-checkbox-wrapper" for="chk-cuencas">
+                        <div class="layer-info">
+                            <span class="layer-indicator indicator-cuencas"></span>
+                            <span>Cuencas Hidrográficas</span>
+                        </div>
+                        <span class="switch">
+                            <input type="checkbox" id="chk-cuencas" checked>
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+
+                    <label class="layer-checkbox-wrapper" for="chk-subcuencas">
+                        <div class="layer-info">
+                            <span class="layer-indicator indicator-subcuencas"></span>
+                            <span>Subcuencas</span>
+                        </div>
+                        <span class="switch">
+                            <input type="checkbox" id="chk-subcuencas">
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+
+                    <label class="layer-checkbox-wrapper" for="chk-microcuencas">
+                        <div class="layer-info">
+                            <span class="layer-indicator indicator-microcuencas"></span>
+                            <span>Microcuencas</span>
+                        </div>
+                        <span class="switch">
+                            <input type="checkbox" id="chk-microcuencas">
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+
+                    <label class="layer-checkbox-wrapper" for="chk-red-hidrica">
+                        <div class="layer-info">
+                            <span class="layer-indicator indicator-red-hidrica"></span>
+                            <span>Red Hídrica (Ríos)</span>
+                        </div>
+                        <span class="switch">
+                            <input type="checkbox" id="chk-red-hidrica" checked>
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+
+                </div>
+
+                <!-- Filtro de Ríos por Categoría -->
+                <div class="filter-group">
+                    <label for="select-filtro-rios">Visualizar ríos por orden de corriente (Strahler):</label>
+                    <select id="select-filtro-rios" class="custom-select">
+                        <option value="all">Mostrar todos los ríos</option>
+                        <option value="1">Orden 1 (Cabeceras / Riachuelos)</option>
+                        <option value="2">Orden 2 (Afluentes secundarios)</option>
+                        <option value="3">Orden 3 (Ríos principales de subcuenca)</option>
+                        <option value="4">Orden 4 (Ríos principales de cuenca)</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Sección 2: Mapas Base -->
+            <section class="sidebar-section" aria-labelledby="sec-basemaps">
+                <h2 id="sec-basemaps"><i class="fa-solid fa-map"></i> Mapa Base</h2>
+                <div class="basemap-grid">
+                    <button class="basemap-option active" data-map="dark" aria-label="Mapa base Tema Oscuro">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                        <span>Oscuro</span>
+                    </button>
+                    <button class="basemap-option" data-map="satellite" aria-label="Mapa base Satélite">
+                        <i class="fa-solid fa-earth-americas"></i>
+                        <span>Satélite</span>
+                    </button>
+                    <button class="basemap-option" data-map="topo" aria-label="Mapa base Topográfico">
+                        <i class="fa-solid fa-mountain-sun"></i>
+                        <span>Topográfico</span>
+                    </button>
+                    <button class="basemap-option" data-map="streets" aria-label="Mapa base Calles">
+                        <i class="fa-solid fa-road"></i>
+                        <span>Calles</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sección 3: Panel de Estadísticas Dinámicas -->
+            <section class="sidebar-section" aria-labelledby="sec-stats">
+                <h2 id="sec-stats"><i class="fa-solid fa-chart-line"></i> Estadísticas de Unidad</h2>
+                
+                <!-- Estado vacío inicial -->
+                <div id="stats-empty" class="empty-state">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <p>Haz clic en cualquier unidad hidrográfica en el mapa para cargar sus estadísticas morfométricas.</p>
+                </div>
+
+                <!-- Contenedor de estadísticas activas -->
+                <div id="stats-active" class="stats-panel-content hidden">
+                    
+                    <!-- Ficha descriptiva -->
+                    <div class="stats-grid">
+                        <div class="stat-card full-width">
+                            <span class="label">Nombre Seleccionado</span>
+                            <span class="value text-accent" id="stat-name">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Categoría</span>
+                            <span class="value" id="stat-type">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Código ID</span>
+                            <span class="value" id="stat-code">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Área (km²)</span>
+                            <span class="value" id="stat-area">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Área (Hectáreas)</span>
+                            <span class="value" id="stat-area-ha">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Perímetro (km)</span>
+                            <span class="value" id="stat-perimeter">-</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="label">Longitud Ríos (km)</span>
+                            <span class="value" id="stat-river-len">-</span>
+                        </div>
+                        <div class="stat-card full-width">
+                            <span class="label">Densidad de Drenaje (Dd)</span>
+                            <span class="value text-success" id="stat-density">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Gráficos Estadísticos -->
+                    <div class="chart-container">
+                        <canvas id="chart-strahler" width="300" height="200"></canvas>
+                    </div>
+
+                </div>
+            </section>
+        </aside>
+
+        <!-- CONTENEDOR DEL MAPA -->
+        <main class="map-container" id="main-map" role="main">
+            <div id="map"></div>
+        </main>
+        
+    </div>
+
+    <!-- DEPENDENCIAS SCRIPT VIA CDN -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- LOGICA DE LA APLICACIÓN -->
+    <script src="js/data_departamentos.js"></script>
+    <script src="js/data_regiones.js"></script>
+    <script src="js/data_cuencas.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/map.js"></script>
+</body>
+</html>
